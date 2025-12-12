@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>School Management System - Prototype</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body { padding-top: 70px; background:#f8f9fa;}
+    .nav-link { cursor:pointer; }
+    .card-fixed { min-height: 320px; }
+    .small-muted { font-size: .85rem; color:#6c757d; }
+    .badge-role { font-size: .9rem; }
+    .table-sm td, .table-sm th { padding: .35rem .5rem; }
+    .sidebar { min-width: 220px; max-width: 240px; }
+    .required::after { content:" *"; color:#dc3545; }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">SMS Prototype</a>
+      <div class="d-flex align-items-center ms-auto">
+        <div class="me-3 text-white small-muted">Role:</div>
+        <select id="roleSelect" class="form-select form-select-sm me-3" style="width:180px">
+          <option value="admin">Admin</option>
+          <option value="teacher">Teacher</option>
+          <option value="parent">Parent</option>
+          <option value="student">Student</option>
+        </select>
+        <button class="btn btn-outline-light btn-sm" id="resetDataBtn" title="Reset prototype data"><i class="bi bi-trash"></i> Reset</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- SIDEBAR -->
+      <div class="col-md-3 col-lg-2 sidebar pe-0">
+        <div class="list-group list-group-flush">
+          <a class="list-group-item list-group-item-action active" data-target="dashboard">Dashboard</a>
+          <a class="list-group-item list-group-item-action" data-target="students">Students</a>
+          <a class="list-group-item list-group-item-action" data-target="attendance">Attendance</a>
+          <a class="list-group-item list-group-item-action" data-target="grades">Grades & Exams</a>
+          <a class="list-group-item list-group-item-action" data-target="timetable">Timetable</a>
+          <a class="list-group-item list-group-item-action" data-target="communication">Communication</a>
+          <a class="list-group-item list-group-item-action" data-target="finance">Finance</a>
+          <a class="list-group-item list-group-item-action" data-target="library">Library</a>
+          <a class="list-group-item list-group-item-action" data-target="reports">Reports</a>
+          <a class="list-group-item list-group-item-action text-danger" id="aboutBtn"><i class="bi bi-info-circle"></i> About</a>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div class="col-md-9 col-lg-10">
+        <div id="contentArea" class="p-3">
+
+          <!-- Dashboard -->
+          <div id="dashboard" class="module">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Dashboard <span id="roleBadge" class="badge bg-light text-dark badge-role ms-2">Admin</span></h3>
+              <div class="small-muted">Prototype demo — all data stored in browser</div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="card card-fixed">
+                  <div class="card-body">
+                    <h5 class="card-title">Students</h5>
+                    <p class="card-text fs-3" id="statStudents">0</p>
+                    <p class="small-muted">Total registered students</p>
+                    <button class="btn btn-sm btn-primary" onclick="showModule('students')">Manage Students</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card card-fixed">
+                  <div class="card-body">
+                    <h5 class="card-title">Today's Attendance</h5>
+                    <p class="card-text fs-3" id="statAttendance">0%</p>
+                    <p class="small-muted">Marked for selected class</p>
+                    <button class="btn btn-sm btn-primary" onclick="showModule('attendance')">Mark Attendance</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card card-fixed">
+                  <div class="card-body">
+                    <h5 class="card-title">Notices</h5>
+                    <ul id="noticeList" class="mb-0" style="max-height:160px; overflow:auto"></ul>
+                    <button class="btn btn-sm btn-outline-primary mt-2" onclick="showModule('communication')">Open Noticeboard</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STUDENTS -->
+          <div id="students" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Student Management</h3>
+              <div>
+                <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#studentModal">+ Register Student</button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-5">
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <h5 class="card-title">Search / Filter</h5>
+                    <div class="mb-2">
+                      <input id="studentSearch" class="form-control form-control-sm" placeholder="Search by name, id or class" oninput="renderStudentTable()">
+                    </div>
+                    <div class="mb-2">
+                      <select id="filterClass" class="form-select form-select-sm" onchange="renderStudentTable()">
+                        <option value="">All Classes</option>
+                      </select>
+                    </div>
+                    <div class="small-muted">Click a student row to view/edit profile</div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-body">
+                    <h6 class="card-title">Student List</h6>
+                    <div style="max-height:420px; overflow:auto">
+                      <table class="table table-sm table-hover" id="studentsTable">
+                        <thead class="table-light small">
+                          <tr><th>ID</th><th>Name</th><th>Class</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="col-lg-7">
+                <div class="card">
+                  <div class="card-body" id="studentProfileArea">
+                    <h5 class="card-title">Student Profile</h5>
+                    <div id="noStudentSelected">Select a student from the list to view details.</div>
+                    <div id="studentProfile" class="d-none">
+                      <dl class="row">
+                        <dt class="col-sm-4">Student ID</dt><dd class="col-sm-8" id="p_id"></dd>
+                        <dt class="col-sm-4">Name</dt><dd class="col-sm-8" id="p_name"></dd>
+                        <dt class="col-sm-4">Class</dt><dd class="col-sm-8" id="p_class"></dd>
+                        <dt class="col-sm-4">DOB</dt><dd class="col-sm-8" id="p_dob"></dd>
+                        <dt class="col-sm-4">Guardian</dt><dd class="col-sm-8" id="p_guardian"></dd>
+                        <dt class="col-sm-4">Contact</dt><dd class="col-sm-8" id="p_contact"></dd>
+                        <dt class="col-sm-4">Medical</dt><dd class="col-sm-8" id="p_medical"></dd>
+                      </dl>
+                      <div class="mt-3">
+                        <button class="btn btn-primary btn-sm" onclick="openEditStudent()">Edit</button>
+                        <button class="btn btn-danger btn-sm" id="deleteStudentBtn">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card mt-3 d-none" id="studentExtraCard">
+                  <div class="card-body">
+                    <h6>Performance Snapshot</h6>
+                    <div id="perfSnapshot">No data</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- ATTENDANCE -->
+          <div id="attendance" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Attendance Management</h3>
+              <div class="small-muted">Teachers can mark attendance for each class session</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4">
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <label class="form-label required">Select Class</label>
+                    <select id="attClass" class="form-select" onchange="renderAttendanceList()"></select>
+
+                    <label class="form-label mt-2 required">Date</label>
+                    <input id="attDate" type="date" class="form-control" value="">
+
+                    <div class="mt-3">
+                      <button class="btn btn-primary btn-sm" onclick="markAllPresent()">Mark All Present</button>
+                      <button class="btn btn-outline-secondary btn-sm" onclick="renderAttendanceList()">Load</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Attendance Reports</h6>
+                    <button class="btn btn-sm btn-outline-success" onclick="downloadAttendanceCSV()">Export CSV</button>
+                    <div class="small-muted mt-2">You can export class attendance for selected date.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-8">
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Students</h6>
+                    <div style="max-height:520px; overflow:auto">
+                      <table class="table table-sm" id="attendanceTable">
+                        <thead class="table-light"><tr><th>#</th><th>Name</th><th>Present</th></tr></thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                    <div class="mt-2">
+                      <button class="btn btn-success btn-sm" onclick="saveAttendance()">Save Attendance</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRADES -->
+          <div id="grades" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Grade Book & Exam Management</h3>
+              <div class="small-muted">Enter exam grades; parents can view report cards</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4">
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <label class="form-label required">Exam Title</label>
+                    <input id="examTitle" class="form-control" placeholder="Midterm 2025">
+                    <label class="form-label required mt-2">Class</label>
+                    <select id="examClass" class="form-select"></select>
+                    <div class="mt-2">
+                      <button class="btn btn-primary btn-sm" onclick="createExam()">Create Exam</button>
+                    </div>
+                    <div class="mt-3 small-muted">Select exam and enter grades for students</div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Existing Exams</h6>
+                    <ul id="examList" class="list-group list-group-flush"></ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-8">
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Enter Grades</h6>
+                    <div id="gradeContext" class="mb-2 small-muted">Select an exam from left</div>
+                    <div style="max-height:460px; overflow:auto">
+                      <table class="table table-sm" id="gradeTable">
+                        <thead class="table-light"><tr><th>#</th><th>Name</th><th>Marks</th></tr></thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                    <div class="mt-2">
+                      <button class="btn btn-success btn-sm" onclick="saveGrades()">Save Grades</button>
+                      <button class="btn btn-outline-secondary btn-sm" onclick="downloadGradesCSV()">Export CSV</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- TIMETABLE -->
+          <div id="timetable" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Timetable & Scheduling</h3>
+              <div class="small-muted">Create class schedules & room allocation</div>
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <form id="ttForm" class="row g-2 align-items-end">
+                  <div class="col-md-3">
+                    <label class="form-label">Class</label>
+                    <select id="ttClass" class="form-select"></select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label">Subject</label>
+                    <input id="ttSubject" class="form-control" placeholder="Math">
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">Day</label>
+                    <select id="ttDay" class="form-select">
+                      <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                      <option>Thursday</option><option>Friday</option><option>Saturday</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">Time</label>
+                    <input id="ttTime" class="form-control" placeholder="09:00 - 10:00">
+                  </div>
+                  <div class="col-md-2">
+                    <button type="button" class="btn btn-primary w-100" onclick="addTimetable()">Add</button>
+                  </div>
+                </form>
+
+                <div class="mt-3">
+                  <h6>Timetable</h6>
+                  <div id="ttList" style="max-height:380px; overflow:auto"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMMUNICATION -->
+          <div id="communication" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Communication & Event Management</h3>
+              <div class="small-muted">Noticeboard & simple messaging</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <label class="form-label required">Notice Title</label>
+                    <input id="noticeTitle" class="form-control">
+                    <label class="form-label required mt-2">Message</label>
+                    <textarea id="noticeMsg" class="form-control" rows="4"></textarea>
+                    <div class="mt-2">
+                      <button class="btn btn-primary btn-sm" onclick="postNotice()">Post Notice</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Messages (inbox)</h6>
+                    <div id="messages" style="max-height:320px; overflow:auto"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Event Calendar (simple)</h6>
+                    <ul id="eventList"></ul>
+                    <div class="small-muted">Event management is simplified in prototype</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- FINANCE -->
+          <div id="finance" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Finance (Fees & Payroll)</h3>
+              <div class="small-muted">Fee payments, invoices, payroll snapshot</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-5">
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <h6>Record Fee Payment</h6>
+                    <label class="form-label">Student</label>
+                    <select id="feeStudent" class="form-select"></select>
+                    <label class="form-label mt-2">Amount</label>
+                    <input id="feeAmount" type="number" class="form-control" placeholder="0.00">
+                    <div class="mt-2">
+                      <button class="btn btn-success btn-sm" onclick="recordPayment()">Record Payment</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Invoices</h6>
+                    <div id="invoiceList" style="max-height:300px; overflow:auto"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-7">
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Payroll (snapshot)</h6>
+                    <div id="payrollSnapshot">No payroll data in prototype</div>
+                    <div class="mt-2 small-muted">Payroll management would be server-side in real system</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIBRARY -->
+          <div id="library" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Library Management</h3>
+              <div class="small-muted">Inventory, issue/return, fine tracking</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-5">
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <h6>Add Book</h6>
+                    <input id="bookTitle" class="form-control mb-2" placeholder="Book Title">
+                    <input id="bookAuthor" class="form-control mb-2" placeholder="Author">
+                    <input id="bookQty" type="number" class="form-control mb-2" placeholder="Quantity">
+                    <button class="btn btn-primary btn-sm" onclick="addBook()">Add Book</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Issue Book</h6>
+                    <select id="issueStudent" class="form-select mb-2"></select>
+                    <select id="issueBook" class="form-select mb-2"></select>
+                    <button class="btn btn-success btn-sm" onclick="issueBook()">Issue</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-7">
+                <div class="card">
+                  <div class="card-body">
+                    <h6>Inventory</h6>
+                    <div id="libraryList" style="max-height:420px; overflow:auto"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPORTS -->
+          <div id="reports" class="module d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3>Reports</h3>
+              <div class="small-muted">Generate simple CSV reports</div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="card p-3">
+                  <h6>Student Report</h6>
+                  <button class="btn btn-outline-primary btn-sm" onclick="downloadStudentsCSV()">Download CSV</button>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card p-3">
+                  <h6>Attendance Report</h6>
+                  <button class="btn btn-outline-primary btn-sm" onclick="downloadAttendanceCSV()">Download CSV</button>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card p-3">
+                  <h6>Grades Report</h6>
+                  <button class="btn btn-outline-primary btn-sm" onclick="downloadGradesCSV()">Download CSV</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div> <!-- contentArea -->
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT MODAL -->
+  <div class="modal fade" id="studentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <form id="studentForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Register Student</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editingStudentId" value="">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label required">Full Name</label>
+              <input id="s_name" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label required">Class</label>
+              <select id="s_class" class="form-select" required></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">DOB</label>
+              <input id="s_dob" class="form-control" type="date">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Guardian</label>
+              <input id="s_guardian" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact</label>
+              <input id="s_contact" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Medical Notes</label>
+              <textarea id="s_medical" class="form-control"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Student</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  /***** Prototype data model using localStorage *****/
+  const DB_KEYS = {
+    students: 'sms_students_v1',
+    attendance: 'sms_attendance_v1',
+    exams: 'sms_exams_v1',
+    timetable: 'sms_timetable_v1',
+    notices: 'sms_notices_v1',
+    fees: 'sms_fees_v1',
+    library: 'sms_library_v1',
+    messages: 'sms_messages_v1'
+  };
+
+  // simple classes set for demo
+  const CLASSES = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+
+  // UTIL: load/save
+  function load(key){ try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch(e){ return []; } }
+  function save(key,data){ localStorage.setItem(key, JSON.stringify(data)); }
+
+  // initialize with sample data if empty
+  function initSampleData(){
+    if(!localStorage.getItem(DB_KEYS.students)){
+      const students = [
+        {id: 'S1001', name:'Ram Koirala', class:'5', dob:'2013-02-10', guardian:'Maya Koirala', contact:'9800000001', medical:''},
+        {id: 'S1002', name:'Sita Sharma', class:'8', dob:'2010-07-15', guardian:'Gita Sharma', contact:'9800000002', medical:'Allergy: peanuts'},
+        {id: 'S1003', name:'Bibek Rana', class:'10', dob:'2008-11-01', guardian:'Hari Rana', contact:'9800000003', medical:''}
+      ];
+      save(DB_KEYS.students, students);
+    }
+    if(!localStorage.getItem(DB_KEYS.notices)){
+      const notices = [{id:Date.now(), title:'Welcome Back!', message:'School reopens on Monday', date:new Date().toISOString()}];
+      save(DB_KEYS.notices, notices);
+    }
+    if(!localStorage.getItem(DB_KEYS.library)){
+      const lib = [{id:'B1', title:'Learn JS', author:'Author A', qty:3, issued:[]}];
+      save(DB_KEYS.library, lib);
+    }
+    // others default to empty
+    if(!localStorage.getItem(DB_KEYS.attendance)) save(DB_KEYS.attendance, []);
+    if(!localStorage.getItem(DB_KEYS.exams)) save(DB_KEYS.exams, []);
+    if(!localStorage.getItem(DB_KEYS.timetable)) save(DB_KEYS.timetable, []);
+    if(!localStorage.getItem(DB_KEYS.fees)) save(DB_KEYS.fees, []);
+    if(!localStorage.getItem(DB_KEYS.messages)) save(DB_KEYS.messages, []);
+  }
+
+  // UI helpers
+  function el(selector){ return document.querySelector(selector); }
+  function els(selector){ return Array.from(document.querySelectorAll(selector)); }
+  function uid(prefix='ID'){ return prefix + Math.random().toString(36).slice(2,9); }
+
+  // Init
+  document.addEventListener('DOMContentLoaded', function(){
+    initSampleData();
+    setupRole();
+    setupSidebar();
+    populateClassFilters();
+    renderStudentTable();
+    renderDashboard();
+    renderNotices();
+    setupForms();
+    populateSelects();
+  });
+
+  // ROLE simulation
+  function setupRole(){
+    const roleSelect = el('#roleSelect');
+    roleSelect.addEventListener('change', ()=>{
+      el('#roleBadge').textContent = capitalize(roleSelect.value);
+      updateUIForRole(roleSelect.value);
+    });
+    // default
+    updateUIForRole(roleSelect.value);
+  }
+  function updateUIForRole(role){
+    // simplistic RBAC: hide finance/timetable for parents/students
+    const hideFor = {
+      'parent': ['finance','timetable'],
+      'student': ['finance','timetable','grades'],
+      'teacher': ['finance']
+    };
+    const modules = els('.module');
+    modules.forEach(m=>{
+      const id = m.id;
+      if(hideFor[role] && hideFor[role].includes(id)){
+        m.querySelectorAll('button, input, textarea, select').forEach(i=> i.disabled = true);
+      } else {
+        m.querySelectorAll('button, input, textarea, select').forEach(i=> i.disabled = false);
+      }
+    });
+  }
+
+  // Sidebar navigation
+  function setupSidebar(){
+    els('.list-group-item').forEach(a=>{
+      a.addEventListener('click', ()=>{
+        const t = a.getAttribute('data-target');
+        if(t) showModule(t);
+        els('.list-group-item').forEach(x=>x.classList.remove('active'));
+        a.classList.add('active');
+      });
+    });
+    el('#aboutBtn').addEventListener('click', ()=> {
+      alert('SMS Prototype — Front-end demo. Data saved in browser localStorage.');
+    });
+  }
+  function showModule(id){
+    els('.module').forEach(m=>m.classList.add('d-none'));
+    const elmod = el('#' + id);
+    if(elmod) elmod.classList.remove('d-none');
+  }
+
+  // STUDENTS logic
+  function populateClassFilters(){
+    const f = el('#filterClass');
+    const sc = el('#s_class');
+    const tt = el('#ttClass');
+    const att = el('#attClass');
+    const examClass = el('#examClass');
+    const examClass2 = el('#examClass'); // same
+    [f, sc, tt, att, examClass].forEach(select=>{
+      if(!select) return;
+      select.innerHTML = '';
+      const opt = document.createElement('option'); opt.value=''; opt.text='All Classes'; if(select===sc) opt.text='Select Class';
+      select.appendChild(opt);
+      CLASSES.forEach(c=>{
+        const o = document.createElement('option'); o.value = c; o.text = 'Class ' + c; select.appendChild(o);
+      });
+    });
+  }
+
+  function populateSelects(){
+    // various selects that need students/books etc
+    const students = load(DB_KEYS.students);
+    const feeStudent = el('#feeStudent');
+    const issueStudent = el('#issueStudent');
+    const issueBook = el('#issueBook');
+    const sSelects = [feeStudent, issueStudent, el('#issueBook')];
+    sSelects.forEach(sel => { if(sel) sel.innerHTML = ''; });
+    if(feeStudent){
+      feeStudent.innerHTML = '<option value="">Select Student</option>';
+    }
+    if(issueStudent){
+      issueStudent.innerHTML = '<option value="">Select Student</option>';
+    }
+    students.forEach(s=>{
+      const o = new Option(s.name + ' ('+s.id+')', s.id);
+      if(feeStudent) feeStudent.appendChild(o.cloneNode(true));
+      if(issueStudent) issueStudent.appendChild(o.cloneNode(true));
+      // add option to student select for issue
+    });
+    // library book select
+    const books = load(DB_KEYS.library);
+    if(issueBook){
+      issueBook.innerHTML = '<option value="">Select Book</option>';
+      books.forEach(b=> issueBook.appendChild(new Option(b.title + ' — ' + b.author + ' ['+b.qty+']', b.id)));
+    }
+  }
+
+  function renderStudentTable(){
+    const tbody = el('#studentsTable tbody');
+    const students = load(DB_KEYS.students);
+    const q = (el('#studentSearch').value || '').toLowerCase();
+    const cls = el('#filterClass').value;
+    tbody.innerHTML = '';
+    students.filter(s=>{
+      if(cls && s.class !== cls) return false;
+      if(!q) return true;
+      return (s.name + ' ' + s.id + ' ' + (s.class || '')).toLowerCase().includes(q);
+    }).forEach((s, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${s.id}</td><td>${s.name}</td><td>${s.class || ''}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary" onclick="viewStudent('${s.id}')"><i class="bi bi-eye"></i></button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="editStudent('${s.id}')"><i class="bi bi-pencil"></i></button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    el('#statStudents').textContent = students.length;
+    // populate class filter options list (already)
+    populateSelects();
+  }
+
+  function viewStudent(id){
+    const students = load(DB_KEYS.students);
+    const s = students.find(x=>x.id===id);
+    if(!s) return alert('Student not found');
+    el('#noStudentSelected').classList.add('d-none');
+    el('#studentProfile').classList.remove('d-none');
+    el('#studentExtraCard').classList.remove('d-none');
+    el('#p_id').textContent = s.id;
+    el('#p_name').textContent = s.name;
+    el('#p_class').textContent = s.class;
+    el('#p_dob').textContent = s.dob||'';
+    el('#p_guardian').textContent = s.guardian||'';
+    el('#p_contact').textContent = s.contact||'';
+    el('#p_medical').textContent = s.medical||'';
+    document.getElementById('deleteStudentBtn').onclick = ()=>{
+      if(confirm('Delete student? This will remove related records.')){
+        deleteStudent(id);
+      }
+    };
+    // performance snapshot small stub
+    const exams = load(DB_KEYS.exams);
+    const perf = exams.length ? 'Exams: ' + exams.length : 'No exams recorded';
+    el('#perfSnapshot').textContent = perf;
+  }
+
+  // register / edit
+  function setupForms(){
+    // student form
+    const sf = el('#studentForm');
+    sf.addEventListener('submit', function(e){
+      e.preventDefault();
+      const editingId = el('#editingStudentId').value;
+      const students = load(DB_KEYS.students);
+      const data = {
+        id: editingId || uid('S'),
+        name: el('#s_name').value.trim(),
+        class: el('#s_class').value,
+        dob: el('#s_dob').value,
+        guardian: el('#s_guardian').value,
+        contact: el('#s_contact').value,
+        medical: el('#s_medical').value
+      };
+      if(!data.name || !data.class){ return alert('Name and class required'); }
+      if(editingId){
+        const idx = students.findIndex(x=>x.id===editingId);
+        students[idx] = data;
+        save(DB_KEYS.students, students);
+        el('#editingStudentId').value = '';
+        const modalEl = bootstrap.Modal.getInstance(document.getElementById('studentModal'));
+        modalEl.hide();
+      } else {
+        students.push(data);
+        save(DB_KEYS.students, students);
+        bootstrap.Modal.getInstance(document.getElementById('studentModal')).hide();
+      }
+      sf.reset();
+      renderStudentTable();
+      renderDashboard();
+      populateSelects();
+    });
+  }
+
+  function editStudent(id){
+    const students = load(DB_KEYS.students);
+    const s = students.find(x=>x.id===id);
+    if(!s) return;
+    el('#editingStudentId').value = s.id;
+    el('#s_name').value = s.name;
+    el('#s_class').value = s.class;
+    el('#s_dob').value = s.dob;
+    el('#s_guardian').value = s.guardian;
+    el('#s_contact').value = s.contact;
+    el('#s_medical').value = s.medical;
+    new bootstrap.Modal(document.getElementById('studentModal')).show();
+  }
+  function openEditStudent(){ const id = el('#p_id').textContent; editStudent(id); }
+  function deleteStudent(id){
+    let students = load(DB_KEYS.students);
+    students = students.filter(x=>x.id!==id);
+    save(DB_KEYS.students, students);
+    // also remove related fees/attendance/issued books (simplified)
+    save(DB_KEYS.fees, load(DB_KEYS.fees).filter(f=>f.studentId!==id));
+    save(DB_KEYS.attendance, load(DB_KEYS.attendance).filter(a=>a.studentId!==id));
+    save(DB_KEYS.library, load(DB_KEYS.library).map(b=>{ b.issued = b.issued.filter(i=>i.studentId!==id); return b; }));
+    renderStudentTable();
+    renderDashboard();
+    el('#studentProfile').classList.add('d-none');
+    el('#noStudentSelected').classList.remove('d-none');
+    populateSelects();
+  }
+
+  // ATTENDANCE
+  function renderAttendanceList(){
+    const classSel = el('#attClass').value;
+    const date = el('#attDate').value || new Date().toISOString().slice(0,10);
+    el('#attDate').value = date;
+    const tbody = el('#attendanceTable tbody');
+    tbody.innerHTML = '';
+    const students = load(DB_KEYS.students).filter(s => !classSel || s.class===classSel);
+    const attendanceRecords = load(DB_KEYS.attendance);
+    students.forEach((s, idx) => {
+      const tr = document.createElement('tr');
+      const rec = attendanceRecords.find(a=>a.studentId===s.id && a.date===date);
+      const checked = rec ? rec.present : false;
+      tr.innerHTML = `<td>${idx+1}</td>
+        <td>${s.name} <div class="small text-muted">${s.id} • Class ${s.class}</div></td>
+        <td><input type="checkbox" class="form-check-input att-checkbox" data-student="${s.id}" ${checked ? 'checked' : ''}></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function markAllPresent(){
+    els('.att-checkbox').forEach(cb=>cb.checked = true);
+  }
+
+  function saveAttendance(){
+    const date = el('#attDate').value;
+    if(!date) return alert('Please choose a date');
+    const classSel = el('#attClass').value;
+    const checkboxes = els('.att-checkbox');
+    let attendance = load(DB_KEYS.attendance);
+    checkboxes.forEach(cb=>{
+      const id = cb.getAttribute('data-student');
+      const idx = attendance.findIndex(a=>a.studentId===id && a.date===date);
+      if(idx >= 0){
+        attendance[idx].present = cb.checked;
+      } else {
+        attendance.push({studentId:id, date:date, present: cb.checked, class: classSel || ''});
+      }
+    });
+    save(DB_KEYS.attendance, attendance);
+    alert('Attendance saved.');
+    renderDashboard();
+  }
+
+  function downloadAttendanceCSV(){
+    const attendance = load(DB_KEYS.attendance);
+    if(!attendance.length) return alert('No attendance records.');
+    const rows = [['studentId','date','present','class']];
+    attendance.forEach(a=> rows.push([a.studentId, a.date, a.present ? 'present' : 'absent', a.class || '']));
+    downloadCSV(rows, 'attendance.csv');
+  }
+
+  // GRADES & EXAMS
+  function createExam(){
+    const title = el('#examTitle').value.trim();
+    const cls = el('#examClass').value;
+    if(!title || !cls) return alert('Exam title and class required');
+    const exams = load(DB_KEYS.exams);
+    const exam = {id: uid('EX'), title, class: cls, created: new Date().toISOString(), grades: []};
+    exams.push(exam);
+    save(DB_KEYS.exams, exams);
+    renderExams();
+  }
+
+  function renderExams(){
+    const exams = load(DB_KEYS.exams);
+    const list = el('#examList');
+    list.innerHTML = '';
+    exams.forEach(ex=>{
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between align-items-start';
+      li.innerHTML = `<div><strong>${ex.title}</strong><div class="small-muted">Class ${ex.class}</div></div>
+        <div><button class="btn btn-sm btn-outline-primary" onclick="openExam('${ex.id}')">Open</button></div>`;
+      list.appendChild(li);
+    });
+    renderExamContext();
+  }
+  function renderExamContext(){ el('#gradeTable tbody').innerHTML = ''; el('#gradeContext').textContent='Select an exam from left'; }
+
+  function openExam(id){
+    const exams = load(DB_KEYS.exams);
+    const ex = exams.find(e=>e.id===id);
+    if(!ex) return;
+    el('#gradeContext').textContent = `${ex.title} — Class ${ex.class}`;
+    const students = load(DB_KEYS.students).filter(s=>s.class === ex.class);
+    const tbody = el('#gradeTable tbody'); tbody.innerHTML = '';
+    students.forEach((s, idx)=>{
+      const gradeObj = ex.grades.find(g => g.studentId === s.id) || {marks:''};
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${idx+1}</td><td>${s.name} <div class="small-muted">${s.id}</div></td>
+        <td><input class="form-control form-control-sm grade-input" data-student="${s.id}" value="${gradeObj.marks || ''}"></td>`;
+      tbody.appendChild(tr);
+    });
+    // mark current exam id on a hidden attribute
+    el('#gradeTable').setAttribute('data-exam-id', id);
+  }
+
+  function saveGrades(){
+    const examId = el('#gradeTable').getAttribute('data-exam-id');
+    if(!examId) return alert('Open an exam first.');
+    const exams = load(DB_KEYS.exams);
+    const exam = exams.find(e=>e.id===examId);
+    if(!exam) return;
+    const inputs = els('.grade-input');
+    exam.grades = [];
+    inputs.forEach(inp=>{
+      const sid = inp.getAttribute('data-student');
+      const marks = inp.value.trim();
+      if(marks !== '') exam.grades.push({studentId: sid, marks});
+    });
+    save(DB_KEYS.exams, exams);
+    alert('Grades saved');
+  }
+
+  function downloadGradesCSV(){
+    const exams = load(DB_KEYS.exams);
+    if(!exams.length) return alert('No exams found');
+    const rows = [['examId','title','class','studentId','marks']];
+    exams.forEach(ex=>{
+      ex.grades.forEach(g=> rows.push([ex.id, ex.title, ex.class, g.studentId, g.marks]));
+    });
+    downloadCSV(rows, 'grades.csv');
+  }
+
+  // TIMETABLE
+  function addTimetable(){
+    const cls = el('#ttClass').value;
+    const subj = el('#ttSubject').value.trim();
+    const day = el('#ttDay').value;
+    const time = el('#ttTime').value.trim();
+    if(!cls || !subj || !time) return alert('Class, subject and time required.');
+    const tt = load(DB_KEYS.timetable);
+    tt.push({id:uid('TT'), class:cls, subject:subj, day, time});
+    save(DB_KEYS.timetable, tt);
+    renderTimetable();
+  }
+  function renderTimetable(){
+    const list = el('#ttList'); list.innerHTML = '';
+    const tt = load(DB_KEYS.timetable);
+    if(!tt.length) return list.innerHTML = '<div class="small-muted p-2">No timetable entries</div>';
+    const grouped = {};
+    tt.forEach(item=>{
+      grouped[item.class] = grouped[item.class] || [];
+      grouped[item.class].push(item);
+    });
+    Object.keys(grouped).sort().forEach(c=>{
+      const card = document.createElement('div');
+      card.className = 'mb-2';
+      card.innerHTML = `<h6>Class ${c}</h6>`;
+      grouped[c].forEach(it=>{
+        const div = document.createElement('div');
+        div.className = 'd-flex justify-content-between align-items-center py-1 border-bottom';
+        div.innerHTML = `<div><strong>${it.subject}</strong> <div class="small-muted">${it.day} • ${it.time}</div></div>
+          <div><button class="btn btn-sm btn-outline-danger" onclick="removeTT('${it.id}')">Remove</button></div>`;
+        card.appendChild(div);
+      });
+      list.appendChild(card);
+    });
+  }
+  function removeTT(id){
+    let tt = load(DB_KEYS.timetable);
+    tt = tt.filter(x=>x.id !== id);
+    save(DB_KEYS.timetable, tt);
+    renderTimetable();
+  }
+
+  // COMMUNICATION
+  function postNotice(){
+    const title = el('#noticeTitle').value.trim();
+    const msg = el('#noticeMsg').value.trim();
+    if(!title || !msg) return alert('Title and message required');
+    const notices = load(DB_KEYS.notices);
+    notices.unshift({id: Date.now(), title, message: msg, date: new Date().toISOString()});
+    save(DB_KEYS.notices, notices);
+    el('#noticeTitle').value=''; el('#noticeMsg').value='';
+    renderNotices();
+  }
+  function renderNotices(){
+    const notices = load(DB_KEYS.notices);
+    const list = el('#noticeList'); list.innerHTML = '';
+    notices.slice(0,5).forEach(n=>{
+      const li = document.createElement('li');
+      li.className = 'mb-1';
+      li.innerHTML = `<strong>${n.title}</strong><div class="small-muted">${(new Date(n.date)).toLocaleString()}</div>`;
+      list.appendChild(li);
+    });
+    // full messages
+    const messages = el('#messages'); if(messages) messages.innerHTML = '';
+    if(messages && notices.length){
+      notices.forEach(n=>{
+        const card = document.createElement('div'); card.className = 'border p-2 mb-2';
+        card.innerHTML = `<strong>${n.title}</strong><div class="small-muted">${(new Date(n.date)).toLocaleString()}</div><div>${n.message}</div>`;
+        messages.appendChild(card);
+      });
+    }
+  }
+
+  // FINANCE (fees)
+  function recordPayment(){
+    const sid = el('#feeStudent').value;
+    const amt = parseFloat(el('#feeAmount').value);
+    if(!sid || !amt) return alert('Select student and amount');
+    const fees = load(DB_KEYS.fees);
+    const inv = {id: uid('INV'), studentId: sid, amount: amt, date: new Date().toISOString()};
+    fees.push(inv); save(DB_KEYS.fees, fees);
+    renderInvoices();
+    el('#feeStudent').value=''; el('#feeAmount').value='';
+    alert('Payment recorded.');
+  }
+  function renderInvoices(){
+    const fees = load(DB_KEYS.fees);
+    const div = el('#invoiceList'); div.innerHTML = '';
+    if(!div) return;
+    fees.slice().reverse().forEach(f=>{
+      const s = (load(DB_KEYS.students).find(x=>x.id===f.studentId) || {name:'Unknown'}).name;
+      const elc = document.createElement('div'); elc.className = 'border p-2 mb-1';
+      elc.innerHTML = `<div><strong>${s}</strong> <span class="small-muted">(${f.studentId})</span></div>
+        <div>Amount: ${f.amount} <small class="text-muted">${(new Date(f.date)).toLocaleDateString()}</small></div>`;
+      div.appendChild(elc);
+    });
+  }
+
+  // LIBRARY
+  function addBook(){
+    const title = el('#bookTitle').value.trim();
+    const author = el('#bookAuthor').value.trim();
+    const qty = parseInt(el('#bookQty').value) || 0;
+    if(!title || qty <= 0) return alert('Title and positive quantity required');
+    const lib = load(DB_KEYS.library);
+    const id = uid('B');
+    lib.push({id, title, author, qty, issued: []});
+    save(DB_KEYS.library, lib);
+    el('#bookTitle').value=''; el('#bookAuthor').value=''; el('#bookQty').value='';
+    renderLibrary();
+    populateSelects();
+  }
+  function renderLibrary(){
+    const lib = load(DB_KEYS.library);
+    const div = el('#libraryList'); div.innerHTML = '';
+    lib.forEach(b=>{
+      const d = document.createElement('div'); d.className='border p-2 mb-1';
+      d.innerHTML = `<div><strong>${b.title}</strong> <div class="small-muted">${b.author}</div></div>
+        <div>Available: ${b.qty - (b.issued ? b.issued.length : 0)} • Issued: ${(b.issued||[]).length}</div>`;
+      div.appendChild(d);
+    });
+    // update issue book select
+    const issueBook = el('#issueBook');
+    if(issueBook){
+      issueBook.innerHTML = '<option value="">Select Book</option>';
+      lib.forEach(b => issueBook.appendChild(new Option(b.title + ' (' + (b.qty - (b.issued||[]).length) + ' available)', b.id)));
+    }
+  }
+  function issueBook(){
+    const sid = el('#issueStudent').value;
+    const bid = el('#issueBook').value;
+    if(!sid || !bid) return alert('Select student and book');
+    let lib = load(DB_KEYS.library);
+    const book = lib.find(b=>b.id===bid);
+    if(!book) return alert('Book not found');
+    const available = book.qty - (book.issued ? book.issued.length : 0);
+    if(available <= 0) return alert('No copies available');
+    book.issued = book.issued || [];
+    book.issued.push({studentId: sid, date: new Date().toISOString()});
+    save(DB_KEYS.library, lib);
+    alert('Book issued');
+    renderLibrary();
+    populateSelects();
+  }
+
+  // REPORTS CSV
+  function downloadStudentsCSV(){
+    const students = load(DB_KEYS.students);
+    if(!students.length) return alert('No student data');
+    const rows = [['id','name','class','dob','guardian','contact','medical']];
+    students.forEach(s=> rows.push([s.id, s.name, s.class, s.dob, s.guardian, s.contact, (s.medical||'')]));
+    downloadCSV(rows, 'students.csv');
+  }
+  function downloadCSV(rows, filename){
+    const content = rows.map(r => r.map(cell => `"${(''+cell).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.style.display='none';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  // DASHBOARD & misc
+  function renderDashboard(){
+    const students = load(DB_KEYS.students);
+    el('#statStudents').textContent = students.length;
+    // attendance percentage example for today
+    const today = new Date().toISOString().slice(0,10);
+    const attendance = load(DB_KEYS.attendance).filter(a=>a.date===today);
+    const presentCount = attendance.filter(a=>a.present).length;
+    const totalCount = attendance.length || 1;
+    const percent = Math.round((presentCount/totalCount) * 100);
+    el('#statAttendance').textContent = percent + '%';
+    renderExams(); renderTimetable(); renderLibrary(); renderInvoices();
+  }
+
+  // UTIL
+  function capitalize(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // On initial render
+  (function bootstrapInit(){
+    // set default attDate to today
+    el('#attDate').value = new Date().toISOString().slice(0,10);
+    renderExams(); renderTimetable(); renderLibrary(); renderInvoices(); renderNotices();
+  })();
+
+  // Reset data (for prototype)
+  el('#resetDataBtn').addEventListener('click', ()=>{
+    if(!confirm('Reset all prototype data to sample state?')) return;
+    localStorage.clear();
+    initSampleData();
+    renderStudentTable();
+    renderDashboard();
+    renderNotices();
+    alert('Data reset. You may need to refresh the page.');
+    location.reload();
+  });
+
+  // ensure some modules show initial stats
+  renderDashboard();
+
+  </script>
+</body>
+</html>
